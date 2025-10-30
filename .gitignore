@@ -1,0 +1,20 @@
+# osx files
+.DS*
+Icon/**/*
+
+# Rstudio files
+.Rproj.user
+.Rhistory
+
+# test modules folder
+modules/__Archive/**/*
+
+# generated files
+folder_list.txt
+
+# old but useful files
+__archive/**/*
+
+# compiled markdown documentation
+README.html
+documentation/*.html
