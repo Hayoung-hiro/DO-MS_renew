@@ -229,8 +229,8 @@ theme_base <- function(input=list(), show_legend=F) {
   
   if(show_grid) {
     .theme <- .theme + theme(
-      panel.grid.major = element_line(size=0.25, linetype="solid", color="lightgrey"), 
-      panel.grid.minor = element_line(size=0.25, linetype="solid", color="lightgrey")
+      panel.grid.major = element_line(size=line_width * 0.25, linetype="solid", color="lightgrey"),
+      panel.grid.minor = element_line(size=line_width * 0.25, linetype="solid", color="lightgrey")
     )
   } else {
     .theme <- .theme + theme(
@@ -245,19 +245,21 @@ theme_base <- function(input=list(), show_legend=F) {
 theme_diann <- function(input=list(), show_legend=F) {
   
   # default values
-  axis_font_size <- ifelse(is.null(input[['figure_axis_font_size']]), 
+  axis_font_size <- ifelse(is.null(input[['figure_axis_font_size']]),
                            10, input[['figure_axis_font_size']])
   title_font_size <- ifelse(is.null(input[['figure_title_font_size']]),
                             12, input[['figure_title_font_size']])
   facet_font_size <- ifelse(is.null(input[['figure_facet_font_size']]),
                             10, input[['figure_facet_font_size']])
-  
+  line_width <- ifelse(is.null(input[['figure_line_width']]),
+                       1, input[['figure_line_width']])
+
   show_grid <- ifelse(is.null(input[['figure_show_grid']]),
                       TRUE, input[['figure_show_grid']])
   
   .theme <- theme(text = element_text(face="bold", size=12, colour = "grey40"),
-    panel.grid.major = element_line(colour = "grey80", size = 0.4),
-    axis.ticks = element_line(colour = "grey80", size = 0.4),
+    panel.grid.major = element_line(colour = "grey80", size = line_width * 0.4),
+    axis.ticks = element_line(colour = "grey80", size = line_width * 0.4),
     panel.grid.minor.x = element_blank(),
     panel.grid.minor = element_blank(),
     #panel.background = element_rect(fill = NA),
@@ -277,8 +279,8 @@ theme_diann <- function(input=list(), show_legend=F) {
   
   if(show_grid) {
     .theme <- .theme + theme(
-      panel.grid.major = element_line(size=0.25, linetype="solid", color="lightgrey"), 
-      panel.grid.minor = element_line(size=0.25, linetype="solid", color="lightgrey")
+      panel.grid.major = element_line(size=line_width * 0.25, linetype="solid", color="lightgrey"),
+      panel.grid.minor = element_line(size=line_width * 0.25, linetype="solid", color="lightgrey")
     )
   } else {
     .theme <- .theme + theme(
@@ -396,6 +398,32 @@ sanitize_text_output <- function(text) {
   
   # return
   text
+}
+
+# Helper function to get facet grid parameters from input
+get_facet_grid_params <- function(input) {
+  # Get nrow: use input if > 0, otherwise NULL for auto
+  nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) {
+    input$facet_grid_nrow
+  } else {
+    NULL  # NULL means auto
+  }
+
+  # Get ncol: use input if > 0, otherwise NULL for auto
+  ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) {
+    input$facet_grid_ncol
+  } else {
+    NULL  # NULL means auto
+  }
+
+  # Get scales parameter
+  scales_val <- if(!is.null(input$facet_grid_scales)) {
+    input$facet_grid_scales
+  } else {
+    'free_x'  # default
+  }
+
+  return(list(nrow = nrow_val, ncol = ncol_val, scales = scales_val))
 }
 
 print("global.R")

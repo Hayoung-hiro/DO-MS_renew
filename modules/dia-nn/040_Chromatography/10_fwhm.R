@@ -12,9 +12,9 @@ init <- function() {
 
   
   .plotdata <- function(data, input) {
-    
-    report <- data()[['report']][,c('Run', 'FWHM', 'Precursor.Id')] #FWHM is supported by diann2.0.2
-    
+
+    report <- data()[['report']][,c('Raw.file', 'FWHM', 'Precursor.Id')] #FWHM is supported by diann2.0.2
+
     plotdata <- report[report$FWHM > 0,]
     plotdata$FWHM <- plotdata$FWHM * 60
 
@@ -36,11 +36,16 @@ init <- function() {
     plotdata <- .plotdata(data, input)
 
     validate(need((nrow(plotdata) > 1), paste0('No Rows selected')))
-    
-    ggplot(plotdata, aes(x=FWHM)) + 
-      facet_wrap(~Run, nrow = 1, scales = "free_x") + 
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
+    ggplot(plotdata, aes(x=FWHM)) +
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val, scales = scales_val) +
       stat_bin(aes(y=..count..), size = 0.8, bins=100,position = "identity",geom="step")+
-      coord_flip() + 
+      coord_flip() +
       xlim(mean(plotdata$FWHM) - (sd(plotdata$FWHM)), mean(plotdata$FWHM) + (sd(plotdata$FWHM))) +
       labs(x='FWHM (secs)', y='Number of Precursors') +
       scale_color_manual(values=c(custom_colors[[1]], custom_colors[[6]]))+

@@ -25,13 +25,25 @@ init <- function() {
     .validate(data, input)
     plotdata <- .plotdata(data, input)
     validate(need((nrow(plotdata) > 1), paste0('No Rows selected')))
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     
     maxIsotopes <- max(plotdata$Number.of.isotopic.peaks)
     
     ggplot(plotdata) + 
-      geom_bar(aes(x=Number.of.isotopic.peaks, y=n, fill=factor(Number.of.isotopic.peaks), colour=factor(Number.of.isotopic.peaks)), 
-               stat='identity', position='dodge2', alpha=0.7) +
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x") + 
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+
+                 scales = scales_val) + 
       labs(x='Number of Isotopic Peaks', y='Features identified', fill='Isotopes') +
       scale_fill_manual(values = custom_colors)+
       scale_color_manual(values = custom_colors)+

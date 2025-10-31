@@ -54,6 +54,18 @@ init <- function() {
     .validate(data, input)
     plotdata <- .plotdata(data, input)
     validate(need((nrow(plotdata) > 1), paste0('No Rows selected')))
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     
     
     medianData = plotdata %>% group_by(Raw.file) %>%
@@ -61,7 +73,9 @@ init <- function() {
 
     
     ggplot(plotdata, aes(Ms2.Ms1.Ratio)) + 
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x") + 
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+ 
+                 scales = scales_val) + 
       geom_histogram(bins=50, fill=custom_colors[[6]]) + 
       coord_flip() + 
       labs(x=expression(bold('Log'[2]*' Precursor Ratio')), y='Number of Precursors') +

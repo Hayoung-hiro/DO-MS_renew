@@ -5,53 +5,66 @@ init <- function() {
   help_text <- 'Number of precursors observed during MS1 scans by charge state.'
   source_file <- 'report'
 
-  
+
   .validate <- function(data, input) {
     validate(need(data()[['report']], paste0('Upload report.txt')))
-    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))
-    validate(need(config[['ChemicalLabels']], paste0('Please provide a list of labels under the key: ChemicalLabels in the settings.yaml file')))
-  }
-  
+    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))  }
+
   .plotdata <- function(data, input) {
     plotdata <- data()[['report']][,c('Raw.file', 'Precursor.Charge','Ms1.Area','Precursor.Id')]
     labelsdata <- config[['ChemicalLabels']]
-    
-    # iterate over labels and calculate label-less ID 
-    for (i in 1:length(labelsdata)){
+
+    # iterate over labels and calculate label-less ID
+    if(length(labelsdata) > 0) {
+      for (i in 1:length(labelsdata)){
+
       current_label = labelsdata[[i]]
-      
+
       # subtract all label modifications, but not other modifications
       plotdata$Precursor.Id = gsub(paste0('\\Q',current_label,'\\E'),'',plotdata$Precursor.Id)
-      
+
+      }
     }
-    
-    plotdata <- plotdata %>% 
-      group_by(Raw.file, Precursor.Id) %>% 
+
+    plotdata <- plotdata %>%
+      group_by(Raw.file, Precursor.Id) %>%
       summarise(Ms1.Area = sum(Ms1.Area), Charge = first(Precursor.Charge), .groups = "drop")
-    
+
     plotdata <- dplyr::filter(plotdata, Ms1.Area>0)
-    
+
     plotdata$Charge[plotdata$Charge > 3] <- 4
-    
+
     plotdata <- plotdata %>%
       dplyr::group_by(Raw.file, Charge) %>%
       dplyr::tally()
-    
+
     return(plotdata)
   }
-  
+
   .plot <- function(data, input) {
     .validate(data, input)
     plotdata <- .plotdata(data, input)
-    
-    
+
+
     validate(need((nrow(plotdata) > 1), paste0('No Rows selected')))
-    
-    ggplot(plotdata) + 
-      geom_bar(aes(x=factor(Charge), y=n, fill=factor(Charge), colour=factor(Charge)), 
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
+    ggplot(plotdata) +
+      geom_bar(aes(x=factor(Charge), y=n, fill=factor(Charge), colour=factor(Charge)),
                stat='identity', position='dodge2', alpha=0.7) +
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x")+
-      scale_fill_hue(labels=c('1', '2', '3', '>3')) + 
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+                 scales = scales_val)+
+      scale_fill_hue(labels=c('1', '2', '3', '>3')) +
       labs(x='Experiment', y='Count', fill='Charge State') +
       theme_diann(input=input, show_legend=T)+
       scale_fill_manual(values = custom_colors)+
@@ -59,11 +72,11 @@ init <- function() {
       theme(axis.text.x=element_blank(),
             axis.ticks.x=element_blank())+
       theme(legend.position = "bottom")+
-      guides(fill = guide_legend(override.aes = list(color = NA)), 
+      guides(fill = guide_legend(override.aes = list(color = NA)),
              color = 'none',
              shape = 'none')
   }
-  
+
   return(list(
     type=type,
     box_title=box_title,

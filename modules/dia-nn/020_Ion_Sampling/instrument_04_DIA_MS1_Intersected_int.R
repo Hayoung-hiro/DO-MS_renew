@@ -7,21 +7,21 @@ init <- function() {
   
   .validate <- function(data, input) {
     validate(need(data()[['report']], paste0('Upload report.txt')))
-    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))
-    validate(need(config[['ChemicalLabels']], paste0('Please provide a list of labels under the key: ChemicalLabels in the settings.yaml file')))
-    
-  }
+    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))  }
   
   .plotdata <- function(data, input) {
     plotdata <- data()[['report']][,c('Raw.file', 'Ms1.Area','Precursor.Id')]
     labelsdata <- config[['ChemicalLabels']]
     
-    # iterate over labels and calculate label-less ID 
-    for (i in 1:length(labelsdata)){
+    # iterate over labels and calculate label-less ID
+    if(length(labelsdata) > 0) {
+      for (i in 1:length(labelsdata)){
+
       current_label <- labelsdata[[i]]
       
       # subtract all label modifications, but not other modifications
       plotdata$Precursor.Id = gsub(paste0('\\Q',current_label,'\\E'),'',plotdata$Precursor.Id)
+      }
     }
     
     plotdata %>% 
@@ -74,15 +74,27 @@ init <- function() {
   .plot <- function(data, input) {
     .validate(data, input)
     plotdata <- .plotdata(data, input)
-    
+
     validate(need(nrow(plotdata) > 19, paste0('Less than 20 peptides in common')),
              need((nrow(plotdata) > 1), paste0('No Rows selected')))
-    
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     medianData = plotdata %>% group_by(Raw.file) %>%
       summarise(median = median(Intensity), .groups = "drop")
-    
-    ggplot(plotdata, aes(Intensity)) + 
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x") + 
+
+    ggplot(plotdata, aes(Intensity)) +
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+                 scales = scales_val) + 
       geom_histogram(bins=50, fill=custom_colors[[6]]) + 
       geom_text(data=medianData, 
                 aes(label=paste0("median: ", round(median,2))), x = -Inf, y = -Inf, colour=custom_colors[[1]],

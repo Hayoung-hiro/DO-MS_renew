@@ -42,20 +42,54 @@ settings_tab <- tabItem(tabName='settings', fluidPage(
     h3('Figure Display Options'),
     tags$p('Change the visual appearance of figures'),
     fluidRow(
-      column(4, numericInput('figure_title_font_size', 'Label Font Size', 
+      column(4, numericInput('figure_title_font_size', 'Label Font Size',
                              min=4, max=48, step=1, value=config[['figure_title_font_size']])),
-      column(4, numericInput('figure_axis_font_size', 'Axis Font Size', 
+      column(4, numericInput('figure_axis_font_size', 'Axis Font Size',
                              min=4, max=48, step=1, value=config[['figure_axis_font_size']])),
-      column(4, numericInput('figure_facet_font_size', 'Facet Font Size', 
+      column(4, numericInput('figure_facet_font_size', 'Facet Font Size',
                              min=4, max=48, step=1, value=config[['figure_facet_font_size']]))
     ),
     fluidRow(
-      column(12, numericInput('figure_line_width', 'Line Width', 
+      column(12, numericInput('figure_line_width', 'Line Width',
                              min=1, max=10, step=0.25, value=config[['figure_line_width']]))
     ),
     fluidRow(
-      column(12, checkboxInput('figure_show_grid', 'Show Background Grid', 
+      column(12, checkboxInput('figure_show_grid', 'Show Background Grid',
                                value=config[['figure_show_grid']]))
+    )
+  ),
+  panel(
+    h3('Facet Grid Layout Options'),
+    tags$p('Control the grid layout for plots with multiple experiments (facets)'),
+    tags$p(tags$b('Note:'), ' These settings affect plots that use facet_wrap to display multiple experiments. Leave values at 0 for automatic layout.'),
+    fluidRow(
+      column(6, numericInput('facet_grid_nrow', 'Number of Rows',
+                             min=0, max=20, step=1, value=config[['facet_grid_nrow']],
+                             width='100%')),
+      column(6, numericInput('facet_grid_ncol', 'Number of Columns',
+                             min=0, max=20, step=1, value=config[['facet_grid_ncol']],
+                             width='100%'))
+    ),
+    fluidRow(
+      column(12, selectInput('facet_grid_scales', 'Facet Scales',
+                            selected=config[['facet_grid_scales']],
+                            choices=list(
+                              'Fixed (same for all)' = 'fixed',
+                              'Free X-axis' = 'free_x',
+                              'Free Y-axis' = 'free_y',
+                              'Free both axes' = 'free'
+                            ),
+                            width='100%'))
+    ),
+    tags$hr(),
+    tags$div(
+      tags$h4('Quick Presets:'),
+      fluidRow(
+        column(3, actionButton('preset_single_row', 'Single Row', class='btn-sm btn-default', width='100%')),
+        column(3, actionButton('preset_grid_2x', 'Grid 2×N', class='btn-sm btn-default', width='100%')),
+        column(3, actionButton('preset_grid_3x', 'Grid 3×N', class='btn-sm btn-default', width='100%')),
+        column(3, actionButton('preset_auto', 'Auto Square', class='btn-sm btn-default', width='100%'))
+      )
     )
   )
 ))

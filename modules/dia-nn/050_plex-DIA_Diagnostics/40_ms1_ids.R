@@ -74,10 +74,23 @@ init <- function() {
     plotdata <- .plotdata(data, input)
 
     validate(need((nrow(plotdata) > 1), paste0('No Rows selected')))
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     
     ggplot(plotdata, aes(x=Label, y=Identifications, fill=Label, colour=Label)) +
-      geom_bar(stat="identity", alpha=0.7) +
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x")+
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+
+                 scales = scales_val)+
       labs(y='Number of Precursors',x='' ) +
       theme_diann(input=input, show_legend=T) +
       theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))+

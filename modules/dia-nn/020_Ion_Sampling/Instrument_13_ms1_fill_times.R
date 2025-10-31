@@ -44,15 +44,29 @@ init <- function() {
     plotdata <- .plotdata(data, input)
     
     validate(need((nrow(plotdata$sum) > 1), paste0('No Rows selected')))
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     
     sum_data <- plotdata$sum
     joined_data <- plotdata$joined
-    
-    ggplot(sum_data) + 
-      geom_point(data=joined_data, aes(x = RT.Start, y = Fill.Time), fill = 'grey80', color = "grey80") +
-      geom_ribbon(aes(ymin = lower, ymax = upper, x = RT.Mean), fill = custom_colors[[3]], alpha=0.6) +
-      geom_line(aes(y = mean, x = RT.Mean), color = custom_colors[[1]], size = 1) +
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x") + 
+
+    ggplot(sum_data, aes(x=RT.Mean, y=mean)) +
+      geom_ribbon(aes(ymin=lower, ymax=upper), fill='lightblue', alpha=0.5) +
+      geom_line(color='magenta', size=1) +
+      geom_point(data=joined_data, aes(x=RT.Start, y=Fill.Time),
+                 color='darkblue', alpha=0.3, size=0.5) +
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+                 scales = scales_val) +
       labs(y='Fill Times in ms', x='Retention Time in minutes') +
       theme_diann(input=input, show_legend=T)
       

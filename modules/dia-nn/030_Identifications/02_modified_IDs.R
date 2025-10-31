@@ -8,7 +8,6 @@ init <- function() {
   .validate <- function(data, input) {
     validate(need(data()[['report']], paste0('Upload report.txt')))
     validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))
-    validate(need(config[['ChemicalLabels']], paste0('Please provide a list of labels under the key: ChemicalLabels in the settings.yaml file')))
     validate(need(config[['modifications']], paste0('Please provide a list of modifications under the key: Modifications in the settings.yaml file')))
   }
   

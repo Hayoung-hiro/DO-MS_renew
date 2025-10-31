@@ -759,6 +759,7 @@ shinyServer(function(input, output, session) {
   
   # filtered data
   # debounce (throttle) by 1000ms delay, because this expression is so costly
+  # TEMPORARILY REDUCED debounce to 100ms for testing Exp_Sets reactivity
   filtered_data <- debounce(reactive({
     f_data <- data()
 
@@ -940,12 +941,37 @@ shinyServer(function(input, output, session) {
   
   output$UserExpList <- renderText({ input$Exp_Names })
   exp_sets <- reactive({ input$Exp_Sets }) %>% debounce(1000)
-  
+
+  # Facet grid preset button handlers
+  observeEvent(input$preset_single_row, {
+    updateNumericInput(session, 'facet_grid_nrow', value = 1)
+    updateNumericInput(session, 'facet_grid_ncol', value = 0)
+    showNotification('Applied: Single Row layout', type = 'message', duration = 2)
+  })
+
+  observeEvent(input$preset_grid_2x, {
+    updateNumericInput(session, 'facet_grid_nrow', value = 2)
+    updateNumericInput(session, 'facet_grid_ncol', value = 0)
+    showNotification('Applied: 2-row grid layout', type = 'message', duration = 2)
+  })
+
+  observeEvent(input$preset_grid_3x, {
+    updateNumericInput(session, 'facet_grid_nrow', value = 3)
+    updateNumericInput(session, 'facet_grid_ncol', value = 0)
+    showNotification('Applied: 3-row grid layout', type = 'message', duration = 2)
+  })
+
+  observeEvent(input$preset_auto, {
+    updateNumericInput(session, 'facet_grid_nrow', value = 0)
+    updateNumericInput(session, 'facet_grid_ncol', value = 0)
+    showNotification('Applied: Automatic square grid layout', type = 'message', duration = 2)
+  })
+
   attach_module_outputs(input, output, filtered_data, exp_sets)
   render_modules(input, output)
-  
+
   # PDF Report Generation
   download_report(input, output, filtered_data, exp_sets)
-  
+
   traceback()
 })

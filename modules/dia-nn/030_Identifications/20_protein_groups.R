@@ -13,37 +13,37 @@ init <- function() {
   
   
   .plotdata <- function(data, input) {
-    
-    plotdata <- data()[['report']][,c('Run', 'Ms1.Area', 'Precursor.Id','Proteotypic', 'Label', 'Protein.Ids','Protein.Group','Protein.Q.Value','PG.Q.Value')]
+
+    plotdata <- data()[['report']][,c('Raw.file', 'Ms1.Area', 'Precursor.Id','Proteotypic', 'Protein.Ids','Protein.Group','Protein.Q.Value','PG.Q.Value')]
     plotdata <- plotdata[plotdata$Ms1.Area>0,]
-    
+
     Proteins <- plotdata %>%
       dplyr::filter(Ms1.Area > 0) %>%
       dplyr::filter(Proteotypic == 1) %>%
-      dplyr::group_by(Run) %>%
+      dplyr::group_by(Raw.file) %>%
       dplyr::summarise(Identifications=n_distinct(Protein.Ids), .groups = "drop")
     Proteins$Label <- 'Proteins'
-    
+
     Proteins.Q <- plotdata %>%
       dplyr::filter(Ms1.Area > 0) %>%
       dplyr::filter(Protein.Q.Value < 0.01) %>%
       dplyr::filter(Proteotypic == 1) %>%
-      dplyr::group_by(Run) %>%
+      dplyr::group_by(Raw.file) %>%
       dplyr::summarise(Identifications=n_distinct(Protein.Ids), .groups = "drop")
     Proteins.Q$Label <- 'Proteins, q-val < 1%'
-    
+
     PG <- plotdata %>%
       dplyr::filter(Ms1.Area > 0) %>%
       dplyr::filter(Proteotypic == 1) %>%
-      dplyr::group_by(Run) %>%
+      dplyr::group_by(Raw.file) %>%
       dplyr::summarise(Identifications=n_distinct(Protein.Group), .groups = "drop")
     PG$Label <- 'Protein Groups'
-    
+
     PG.Q <- plotdata %>%
       dplyr::filter(Ms1.Area > 0) %>%
       dplyr::filter(PG.Q.Value < 0.01) %>%
       dplyr::filter(Proteotypic == 1) %>%
-      dplyr::group_by(Run) %>%
+      dplyr::group_by(Raw.file) %>%
       dplyr::summarise(Identifications=n_distinct(Protein.Group), .groups = "drop")
     PG.Q$Label <- 'Protein Groups, q-val < 1%'
     
@@ -62,10 +62,15 @@ init <- function() {
     plotdata <- .plotdata(data, input)
 
     validate(need((nrow(plotdata) > 0), paste0('No Rows selected')))
-    
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     ggplot(plotdata, aes(x=Label, y=Identifications, colour=Label, fill=Label )) +
       geom_bar(stat="identity", alpha=0.7) +
-      facet_wrap(~Run, nrow = 1, scales = "free_x")+
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val, scales = scales_val) +
       labs(x='', y='Number of Proteins', colour  ='Filter', fill  = 'Filter') +
       theme_diann(input=input, show_legend=T) +
       scale_fill_manual(values = custom_colors)+
@@ -73,8 +78,8 @@ init <- function() {
       theme(axis.text.x=element_blank(),
             axis.ticks.x=element_blank(),
             legend.position = "bottom")
-    
-    
+
+
   }
   
   return(list(

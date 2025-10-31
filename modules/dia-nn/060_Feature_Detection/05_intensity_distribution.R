@@ -27,10 +27,24 @@ init <- function() {
   
   .plot <- function(data, input) {
     .validate(data, input)
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     plotdata <- .plotdata(data, input)
     
     ggplot(plotdata, aes(x=Intensity )) + 
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x") + 
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+ 
+                 scales = scales_val) + 
       geom_histogram(bins=50, fill=custom_colors[[6]]) + 
       coord_flip() + 
       labs(x=expression(bold('Log'[10]*'Feature Intensity')), y='Number of Precursors') +

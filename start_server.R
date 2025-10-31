@@ -12,7 +12,7 @@ options(shiny.error = browser)      # Open debugger on error
 options(shiny.trace = TRUE)         # Trace all reactive expressions
 options(shiny.fullstacktrace = TRUE) # Full stack trace on error
 
-port <- 8080
+port <- 8083
 host <- '127.0.0.1'
 
 cat("\n===========================================\n")

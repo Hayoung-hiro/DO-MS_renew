@@ -9,34 +9,53 @@
 # attach module outputs/buttons to functions
 attach_module_outputs <- function(input, output, filtered_data, exp_sets) {
 
-  # helper function to generate figure widths for figures with dynamic widths 
+  # Create debounced reactive values for plot settings to prevent excessive re-rendering
+  # These will only trigger plot updates 500ms after user stops changing values
+  figure_title_font_size_d <- debounce(reactive(input$figure_title_font_size), 500)
+  figure_axis_font_size_d <- debounce(reactive(input$figure_axis_font_size), 500)
+  figure_facet_font_size_d <- debounce(reactive(input$figure_facet_font_size), 500)
+  figure_line_width_d <- debounce(reactive(input$figure_line_width), 500)
+  facet_grid_nrow_d <- debounce(reactive(input$facet_grid_nrow), 500)
+  facet_grid_ncol_d <- debounce(reactive(input$facet_grid_ncol), 500)
+  ppi_d <- debounce(reactive(input$ppi), 500)
+  download_figure_width_d <- debounce(reactive(input$download_figure_width), 500)
+  download_figure_height_d <- debounce(reactive(input$download_figure_height), 500)
+
+  # helper function to generate figure widths for figures with dynamic widths
   dynamic_fig_width <- function(num_exps, width_per_exp) {
     # convert initial dynamic width (in pixels) to inches using PPI
     width_per_exp <- width_per_exp / input$ppi
-    
+
     return(ceiling((width_per_exp * num_exps) + 1))
   }
   
   # helper function to download figure
   download_figure <- function(module, format) { function(file) {
-    
+
     # create progress bar
     progress <- shiny::Progress$new()
     on.exit(progress$close())
     progress$set(message='Generating Figure...', value=0)
-    
+
     # use dynamic width, based on number of experiments
     fig_width <- input$download_figure_width
     if(!is.null(module$dynamic_width)) {
       fig_width <- dynamic_fig_width(isolate(length(exp_sets())), module$dynamic_width)
     }
-    
-    ggsave(filename=file, plot=module$plot_func(filtered_data, input), 
-           device=format, 
+
+    # IMPORTANT: Generate plot inside reactive context
+    # We must call filtered_data() to get actual data, not the reactive expression
+    plot_obj <- isolate({
+      module$plot_func(filtered_data, input)
+    })
+
+    ggsave(filename=file, plot=plot_obj,
+           device=format,
            units=input$download_figure_units,
-           width=fig_width, 
-           height=input$download_figure_height)
-    
+           width=fig_width,
+           height=input$download_figure_height,
+           dpi=input$ppi)
+
     # finish progress bar
     progress$inc(1, detail='')
   }}
@@ -77,8 +96,9 @@ attach_module_outputs <- function(input, output, filtered_data, exp_sets) {
     # simple table output, no javascript
     if(module$type == 'table') {
       output[[ns('table')]] <- renderTable({
+        filtered_data()  # Force reactive dependency
         .df <- module$plot_func(filtered_data, input)
-        .df <- .df %>% 
+        .df <- .df %>%
           dplyr::mutate_all(sanitize_text_output) %>%
           dplyr::rename_all(sanitize_text_output)
         .df
@@ -87,16 +107,17 @@ attach_module_outputs <- function(input, output, filtered_data, exp_sets) {
         tableOutput(ns('table'))
       })
     }
-    
+
     # datatable (from DT package)
     else if (module$type == 'datatable') {
       # pull datatable options (customization) from module def
       datatable_options <- module$datatable_options
       if(is.null(datatable_options)) datatable_options <- list() # set to empty if not defined
-      
+
       output[[ns('table')]] <- renderDataTable({
+        filtered_data()  # Force reactive dependency
         .df <- module$plot_func(filtered_data, input)
-        .df <- .df %>% 
+        .df <- .df %>%
           dplyr::mutate_all(sanitize_text_output) %>%
           dplyr::rename_all(sanitize_text_output)
         .df
@@ -105,13 +126,14 @@ attach_module_outputs <- function(input, output, filtered_data, exp_sets) {
         dataTableOutput(ns('table'), width='100%', height='auto')
       })
     }
-    
+
     # plain, unformatted text output
     else if (module$type == 'text') {
-      output[[ns('text')]] <- renderText({ 
+      output[[ns('text')]] <- renderText({
+        filtered_data()  # Force reactive dependency
         sanitize_text_output(
           module$plot_func(filtered_data, input)
-        ) 
+        )
       })
       output[[ns('plot.ui')]] <- renderUI({
         verbatimTextOutput(ns('text'))
@@ -121,6 +143,36 @@ attach_module_outputs <- function(input, output, filtered_data, exp_sets) {
     # plot output (image/plot object/ggplot object)
     else if (module$type == 'plot') {
       output[[ns('plot')]] <- renderPlot({
+        # Force reactive dependency on all plot settings by reading them explicitly
+        # This ensures plots update when any setting changes
+
+        # Facet grid settings (debounced to prevent excessive re-rendering)
+        facet_grid_nrow_d()
+        facet_grid_ncol_d()
+        input$facet_grid_scales  # No debounce for dropdown (instant change)
+
+        # Figure display options (debounced)
+        figure_title_font_size_d()
+        figure_axis_font_size_d()
+        figure_facet_font_size_d()
+        figure_line_width_d()
+        input$figure_show_grid  # No debounce for checkbox (instant change)
+
+        # Figure download options (debounced)
+        input$download_figure_units  # No debounce for dropdown
+        download_figure_width_d()
+        download_figure_height_d()
+
+        # PPI setting (debounced)
+        ppi_d()
+
+        # CRITICAL: Call exp_sets() and filtered_data() to establish reactive dependencies
+        # This ensures plot updates when Exp_Sets or other filters change
+        # We MUST call these to force Shiny to track changes
+        exp_sets()
+        filtered_data()
+
+        # Pass the reactive expression itself (not the value) to module
         module$plot_func(filtered_data, input)
       })
       output[[ns('plot.ui')]] <- renderUI({

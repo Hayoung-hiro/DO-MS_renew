@@ -1,34 +1,34 @@
 init <- function() {
-  
+
   type <- 'plot'
   box_title <- 'MS2 Intensity for Intersected Precursors, summed over all Channels.'
   help_text <- 'Plotting the MS2 intensity for all precursors summed over all channels. Only intersected precursors present in all loaded experiments are shown.'
   source_file <- 'report'
-  
+
   .validate <- function(data, input) {
     validate(need(data()[['report']], paste0('Upload report.txt')))
-    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))
-    validate(need(config[['ChemicalLabels']], paste0('Please provide a list of labels under the key: ChemicalLabels in the settings.yaml file')))
-    
-  }
-  
+    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))  }
+
   .plotdata <- function(data, input) {
     plotdata <- data()[['report']][,c('Raw.file', 'Precursor.Quantity','Precursor.Id')]
     labelsdata <- config[['ChemicalLabels']]
-    
-    # iterate over labels and calculate label-less ID 
-    for (i in 1:length(labelsdata)){
+
+    # iterate over labels and calculate label-less ID
+    if(length(labelsdata) > 0) {
+      for (i in 1:length(labelsdata)){
+
       current_label <- labelsdata[[i]]
-      
+
       # subtract all label modifications, but not other modifications
       plotdata$Precursor.Id = gsub(paste0('\\Q',current_label,'\\E'),'',plotdata$Precursor.Id)
+      }
     }
-    
-    plotdata %>% 
-      group_by(Raw.file, Precursor.Id) %>% 
+
+    plotdata %>%
+      group_by(Raw.file, Precursor.Id) %>%
       summarise(Precursor.Quantity = sum(Precursor.Quantity), .groups = "drop")
-    
-    
+
+
     plotdata <- dplyr::filter(plotdata, Precursor.Quantity>1)
     plotdata$Intensity <- log10(plotdata$Precursor.Quantity)
 
@@ -36,19 +36,19 @@ init <- function() {
     r_t<-table(plotdata$Raw.file)
     r_rmv<-names(r_t)[r_t<2]
     plotdata<-plotdata[!plotdata$Raw.file%in%r_rmv, ]
-    
 
-    
+
+
     # Thresholding data at 1 and 99th percentiles
     ceiling <- quantile(plotdata$Intensity, probs=.99, na.rm = TRUE)
     floor <- quantile(plotdata$Intensity, probs=.01, na.rm = TRUE)
-    
+
     plotdata <- dplyr::filter(plotdata, is.finite(Intensity))
-    
+
     if(nrow(plotdata) > 0){
       plotdata[plotdata$Intensity >= ceiling, 2] <- ceiling
       plotdata[plotdata$Intensity <= floor, 2] <- floor
-      
+
       #Assemble list of peptides in each Raw file
       plotdata$Raw.file <- factor(plotdata$Raw.file)
       expsInDF <- unique(plotdata$Raw.file)
@@ -58,42 +58,54 @@ init <- function() {
         peptides <- dplyr::select(peptidesDF, Precursor.Id)
         peplist[[i]] <- peptides
       }
-      
+
       #Get intersection of all peptides
       intersectList <- as.vector(Reduce(intersect, peplist))
-      
+
       #Get reduced dataframe for elements that match intersection
       plotdata_Intersected <- dplyr::filter(plotdata, Precursor.Id %in% intersectList$Precursor.Id)
-      
+
       plotdata <- plotdata_Intersected
     }
     return(plotdata)
 
   }
-  
+
   .plot <- function(data, input) {
     .validate(data, input)
     plotdata <- .plotdata(data, input)
-    
+
     validate(need(nrow(plotdata) > 19, paste0('Less than 20 peptides in common')),
              need((nrow(plotdata) > 1), paste0('No Rows selected')))
-    
+
+    # Get facet grid settings - read input values directly to ensure reactive dependency
+
+
+    nrow_val <- if(!is.null(input$facet_grid_nrow) && input$facet_grid_nrow > 0) input$facet_grid_nrow else NULL
+
+
+    ncol_val <- if(!is.null(input$facet_grid_ncol) && input$facet_grid_ncol > 0) input$facet_grid_ncol else NULL
+
+
+    scales_val <- if(!is.null(input$facet_grid_scales)) input$facet_grid_scales else 'free_x'
+
     medianData = plotdata %>% group_by(Raw.file) %>%
       summarise(median = median(Intensity), .groups = "drop")
-    
-    ggplot(plotdata, aes(Intensity)) + 
-      facet_wrap(~Raw.file, nrow = 1, scales = "free_x") + 
-      geom_histogram(bins=50, fill=custom_colors[[6]]) + 
-      geom_text(data=medianData, 
+
+    ggplot(plotdata, aes(Intensity)) +
+      facet_wrap(~Raw.file, nrow = nrow_val, ncol = ncol_val,
+                 scales = scales_val) +
+      geom_histogram(bins=50, fill=custom_colors[[6]]) +
+      geom_text(data=medianData,
                 aes(label=paste0("median: ", round(median,2))), x = -Inf, y = -Inf, colour=custom_colors[[1]],
                 hjust = 0, vjust=0)+
-      geom_vline(data=medianData, aes(xintercept = median),col=custom_colors[[1]],size=1) + 
+      geom_vline(data=medianData, aes(xintercept = median),col=custom_colors[[1]],size=1) +
       xlim(0,6)+
-      coord_flip() + 
+      coord_flip() +
       labs(x=expression(bold('Log'[10]*' Precursor Intensity')), y='Number of Precursors') +
       theme_diann(input=input, show_legend=T)
   }
-  
+
   return(list(
     type=type,
     box_title=box_title,
