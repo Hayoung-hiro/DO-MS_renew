@@ -114,7 +114,7 @@ init <- function() {
     validate_func=.validate,
     plotdata_func=.plotdata,
     plot_func=.plot,
-    plot_height=340,
+    plot_height=700,
     dynamic_width=200,
     dynamic_width_base=50
   ))

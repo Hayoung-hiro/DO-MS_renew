@@ -144,7 +144,7 @@ init <- function() {
     plotdata_func=.plotdata,
     plot_func=.plot,
     box_width=12,
-    plot_height=600,
+    plot_height=700,
     plot_width = 600
   ))
 }

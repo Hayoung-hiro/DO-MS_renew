@@ -7,7 +7,8 @@ init <- function() {
   
   .validate <- function(data, input) {
     validate(need(data()[['report']], paste0('Upload report.txt')))
-    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))  }
+    validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))
+  }
   
   .plotdata <- function(data, input) {
     plotdata <- data()[['report']][,c('Raw.file', 'Precursor.Quantity','Precursor.Mz','Precursor.Id')]

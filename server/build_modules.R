@@ -178,29 +178,30 @@ attach_module_outputs <- function(input, output, filtered_data, exp_sets) {
       output[[ns('plot.ui')]] <- renderUI({
         
         # use dynamic width, based on number of experiments
+        # INCREASED multiplier from 0.5 to 1.2 for larger plots
         plot_width <- '100%'
         if(!is.null(module$dynamic_width)) {
           if(!is.null(exp_sets())) {
-            
+
             num_files <- length(exp_sets())
-            plot_width <- (num_files * module$dynamic_width * 0.5) + 50
-            
+            plot_width <- (num_files * module$dynamic_width * 1.2) + 100
+
             # add dynamic_width_base
             if(!is.null(module$dynamic_width_base)) {
               plot_width <- plot_width + module$dynamic_width_base
             } else {
-              # by default add 150px
-              plot_width <- plot_width + 150
+              # by default add 300px (increased from 150px)
+              plot_width <- plot_width + 300
             }
             plot_width <- paste0(plot_width, 'px')
-            
-          } else plot_width='400px' # default width when no data is loaded - to preserve DOM layout
+
+          } else plot_width='600px' # default width when no data is loaded (increased from 400px)
         }
         
-        # pull plot height from module def. if null, default to 370px
+        # pull plot height from module def. if null, default to 700px for better visibility
         plot_height <- module$plot_height
-        if(is.null(plot_height)) plot_height <- 370
-        
+        if(is.null(plot_height)) plot_height <- 700
+
         plotOutput(ns('plot'), width=plot_width, height=paste0(plot_height, 'px'))
       })
       
@@ -264,9 +265,9 @@ render_modules <- function(input, output) {
     plots <- lapply(modules_in_tab, function(module) {
       ns <- NS(module$id)
       
-      # derive box height from plot height from module def. if null, default to 370px
+      # derive box height from plot height from module def. if null, default to 700px for better visibility
       plot_height <- module$plot_height
-      if(is.null(plot_height)) plot_height <- 370
+      if(is.null(plot_height)) plot_height <- 700
       box_height <- plot_height + 35 # add footer_height (30px) + padding to hide vertical scroll bar (5px)
       
       # pull box width from module def. if null, default to 6 (50%)

@@ -810,9 +810,9 @@ shinyServer(function(input, output, session) {
           f_data[[file$name]] <- f_data[[file$name]] %>%
             dplyr::filter(Raw.file %in% input$Exp_Sets)
         }
-        
-        # drop filtered-out levels
-        droplevels(f_data[[file$name]]$Raw.file, reorder=FALSE)
+
+        # drop filtered-out levels and assign back to the column
+        f_data[[file$name]]$Raw.file <- droplevels(f_data[[file$name]]$Raw.file, reorder=FALSE)
       }
       
       ## Filter observations

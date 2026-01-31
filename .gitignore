@@ -18,3 +18,15 @@ __archive/**/*
 # compiled markdown documentation
 README.html
 documentation/*.html
+
+# Python temp scripts
+*.py
+!cli/**/*.py
+
+# CLI output
+cli/output_grouped/
+cli/output/
+
+# Temp files
+*.tmp
+*.bak

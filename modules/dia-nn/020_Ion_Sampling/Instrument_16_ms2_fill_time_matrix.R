@@ -96,7 +96,7 @@ init <- function() {
     plotdata_func=.plotdata,
     plot_func=.plot,
     box_width=12,
-    plot_height=300, # pixels
+    plot_height=700, # pixels
     dynamic_width=300,
     dynamic_width_base=50
   ))

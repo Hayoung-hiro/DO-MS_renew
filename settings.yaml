@@ -172,29 +172,29 @@ exp_name_pattern: ''
 
 ## Figure rendering options
 
-ppi: 300
+ppi: 150
 
 ## download figure settings
 download_figure_units: 'cm'
-download_figure_width: 16
-download_figure_height: 9
+download_figure_width: 30
+download_figure_height: 20
 
 # label font size
-figure_title_font_size: 12
+figure_title_font_size: 16
 # axis tick label font size
-figure_axis_font_size: 10
+figure_axis_font_size: 14
 # facet label font size
-figure_facet_font_size: 10
+figure_facet_font_size: 14
 # line width
-figure_line_width: 1
+figure_line_width: 1.5
 # show background grid
 figure_show_grid: true
 
 ## Facet grid layout options
 # Number of rows in facet grid (0 = auto)
-facet_grid_nrow: 3
+facet_grid_nrow: 0
 # Number of columns in facet grid (0 = auto)
-facet_grid_ncol: 6
+facet_grid_ncol: 0
 # Facet scales: 'fixed', 'free', 'free_x', 'free_y'
 facet_grid_scales: 'free_x'
 
@@ -209,8 +209,8 @@ report_format: html
 report_theme: readable
 
 # figure size (in inches)
-report_figure_width: 5
-report_figure_height: 5
+report_figure_width: 12
+report_figure_height: 8
 
 # figure format. choices: pdf, png
 report_figure_format: png

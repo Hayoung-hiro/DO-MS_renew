@@ -6,8 +6,10 @@ init <- function() {
   source_file <- 'report'
   
   .validate <- function(data, input) {
-    validate(need(data()[['report']], paste0('Upload report.parquet')))
+    validate(need(data()[['report']], paste0('Upload report.tsv or report.parquet')))
     validate(need((nrow(data()[['report']]) > 1), paste0('No Rows selected')))
+    validate(need('FWHM' %in% colnames(data()[['report']]),
+                  paste0('FWHM column not found. This feature requires DIA-NN 2.0.2 or later.')))
   }
 
   

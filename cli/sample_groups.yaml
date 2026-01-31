@@ -1,0 +1,140 @@
+# Sample Group Configuration for DO-MS Advanced Visualization
+# Format: YAML
+#
+# This file defines experimental groups for comparative analysis.
+# Groups enable: (1) within-group replicate QC, (2) between-group comparison
+#
+# Structure:
+#   conditions: Treatment/experimental conditions
+#   gradients: LC gradient lengths (RT)
+#   replicates: Number of technical/biological replicates
+#
+# Matching rules:
+#   - pattern: regex pattern to match Run/File names
+#   - Or explicit sample_mapping for manual assignment
+
+# ============================================================
+# Experiment Metadata
+# ============================================================
+experiment:
+  name: "Variable HeLa DIA Optimization"
+  description: "2 conditions x 3 gradient lengths x 4 replicates"
+  date: "2025-10-30 to 2025-11-05"
+
+# ============================================================
+# Factor Definitions
+# ============================================================
+factors:
+  condition:
+    name: "Condition"
+    levels:
+      - id: "Control"
+        label: "Control (1103)"
+        color: "#377EB8"
+        pattern: "1103_Control|20251030"
+      - id: "Test"
+        label: "Test (1105)"
+        color: "#E41A1C"
+        pattern: "1105_Test|20251105"
+
+  gradient:
+    name: "Gradient Length"
+    levels:
+      - id: "30min"
+        label: "30 min"
+        color: "#4DAF4A"
+        pattern: "_30min_"
+      - id: "60min"
+        label: "60 min"
+        color: "#984EA3"
+        pattern: "_60min_"
+      - id: "90min"
+        label: "90 min"
+        color: "#FF7F00"
+        pattern: "_90min_"
+
+  replicate:
+    name: "Replicate"
+    levels:
+      - id: "1"
+        pattern: "_01\\.raw$|_01$"
+      - id: "2"
+        pattern: "_02\\.raw$|_02$"
+      - id: "3"
+        pattern: "_03\\.raw$|_03$"
+      - id: "4"
+        pattern: "_04\\.raw$|_04$"
+
+# ============================================================
+# Group Definitions (Condition x Gradient combinations)
+# ============================================================
+groups:
+  Control_30min:
+    condition: "Control"
+    gradient: "30min"
+    label: "Ctrl 30min"
+    color: "#1f77b4"
+
+  Control_60min:
+    condition: "Control"
+    gradient: "60min"
+    label: "Ctrl 60min"
+    color: "#2ca02c"
+
+  Control_90min:
+    condition: "Control"
+    gradient: "90min"
+    label: "Ctrl 90min"
+    color: "#9467bd"
+
+  Test_30min:
+    condition: "Test"
+    gradient: "30min"
+    label: "Test 30min"
+    color: "#ff7f0e"
+
+  Test_60min:
+    condition: "Test"
+    gradient: "60min"
+    label: "Test 60min"
+    color: "#d62728"
+
+  Test_90min:
+    condition: "Test"
+    gradient: "90min"
+    label: "Test 90min"
+    color: "#e377c2"
+
+# ============================================================
+# Analysis Settings
+# ============================================================
+analysis:
+  # Primary grouping for comparison
+  primary_factor: "gradient"
+
+  # Secondary factor for faceting
+  secondary_factor: "condition"
+
+  # Replicate handling
+  replicate_summary: "median"  # mean, median, or individual
+
+  # QC thresholds
+  qc:
+    max_cv_within_group: 30  # % CV threshold for QC warning
+    min_correlation: 0.9     # minimum replicate correlation
+    outlier_method: "iqr"    # iqr, zscore, mad
+
+# ============================================================
+# Visualization Defaults
+# ============================================================
+visualization:
+  # Color palettes
+  palette_condition: ["#377EB8", "#E41A1C"]
+  palette_gradient: ["#4DAF4A", "#984EA3", "#FF7F00"]
+  palette_group: ["#1f77b4", "#2ca02c", "#9467bd", "#ff7f0e", "#d62728", "#e377c2"]
+
+  # Faceting
+  facet_by: "group"  # group, condition, gradient, or none
+
+  # Labels
+  short_labels: true  # Use abbreviated labels
